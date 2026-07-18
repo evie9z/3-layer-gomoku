@@ -1,0 +1,5 @@
+# local working files — not part of the deployed site
+.DS_Store
+Screenshot*.png
+*.jsx
+node_modules/

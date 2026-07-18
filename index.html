@@ -22,8 +22,6 @@ body{
   background-attachment:fixed;
 }
 #root{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:30px 16px 60px}
-h1{font-size:21px;letter-spacing:.22em;margin:2px 0 4px;font-weight:700}
-.sub{color:var(--muted);font-size:12.5px;letter-spacing:.12em;margin-bottom:22px}
 
 .card{
   background:var(--glass);
@@ -82,13 +80,110 @@ svg{touch-action:manipulation;user-select:none}
 .tag{font-size:11px;color:var(--muted);letter-spacing:.08em}
 .toast{font-size:12.5px;color:#c25b5b;min-height:16px;padding:0 4px}
 
-.langbar{position:absolute;top:18px;right:18px;display:flex;gap:6px}
-.langbtn{appearance:none;border:1px solid rgba(255,255,255,.75);background:var(--glass2);
-  color:var(--muted);padding:6px 12px;border-radius:10px;font-size:12.5px;font-weight:600;
-  cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.langbtn.on{color:var(--ink);border-color:var(--accent);
-  box-shadow:0 0 0 2px rgba(63,123,217,.15) inset}
 #root{position:relative}
+
+.langmenu{position:relative}
+.langbtn{appearance:none;display:flex;align-items:center;gap:6px;
+  border:1px solid rgba(255,255,255,.75);background:var(--glass2);color:var(--ink);
+  padding:7px 12px;border-radius:11px;font-size:13px;font-weight:600;cursor:pointer;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:0 4px 14px rgba(29,39,51,.07)}
+.langbtn .caret{font-size:10px;color:var(--muted)}
+.langpop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:142px;
+  background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.8);border-radius:13px;padding:5px;
+  box-shadow:0 14px 34px rgba(29,39,51,.16)}
+.langopt{display:flex;align-items:center;gap:8px;width:100%;appearance:none;border:none;
+  background:transparent;color:var(--ink);font-size:14px;padding:9px 10px;border-radius:9px;
+  cursor:pointer;text-align:left}
+.langopt:hover{background:rgba(120,140,165,.12)}
+.langopt.on{font-weight:600}
+.langopt .check{width:14px;color:var(--accent);font-size:13px}
+
+.game-grid{display:grid;gap:14px;width:100%;
+  grid-template-columns:1fr;grid-template-areas:"turn" "board" "info"}
+.g-turn{grid-area:turn}.g-board{grid-area:board}.g-info{grid-area:info;
+  display:flex;flex-direction:column;gap:12px}
+@media(min-width:900px){
+  .game-grid{grid-template-columns:minmax(0,1fr) 300px;
+    grid-template-areas:"board turn" "board info";
+    grid-template-rows:min-content 1fr;align-items:start}
+}
+@media(max-width:899px){
+  .g-turn{position:sticky;top:6px;z-index:10}
+}
+.turnpanel.active{border-color:rgba(63,123,217,.55);
+  box-shadow:0 0 0 3px rgba(63,123,217,.16),0 10px 26px rgba(29,39,51,.13)}
+
+h1{font-size:clamp(15px,4.3vw,21px);letter-spacing:.18em;font-weight:700;
+  margin:0;white-space:nowrap}
+.turnpanel.active{border-color:rgba(63,123,217,.55);
+  box-shadow:0 0 0 3px rgba(63,123,217,.16),0 10px 26px rgba(29,39,51,.13)}
+.hint.warn{color:#c25b5b}
+
+.topbar{display:flex;align-items:center;gap:10px;width:100%}
+.topbar .spacer{flex:1}
+.sub{margin:7px 0 0;text-align:left;color:var(--muted);
+  font-size:12.5px;letter-spacing:.1em}
+.backbtn{appearance:none;flex:none;width:34px;height:34px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(255,255,255,.75);background:var(--glass2);color:var(--ink);
+  font-size:17px;line-height:1;cursor:pointer;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:0 4px 14px rgba(29,39,51,.07);transition:.15s}
+.backbtn:hover{border-color:var(--accent);transform:translateY(-1px)}
+
+.header{width:100%;margin-bottom:16px}
+.header.narrow{max-width:min(430px,92vw)}
+.header.wide{max-width:960px}
+
+.turnpanel .status>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---- game over: confetti burst (win) / quiet (loss) ---- */
+.turnpanel.win{background:linear-gradient(180deg,rgba(255,247,228,.94),rgba(255,255,255,.74));
+  border-color:rgba(226,169,59,.5);
+  box-shadow:0 0 0 3px rgba(226,169,59,.16),0 10px 26px rgba(29,39,51,.12)}
+.turnpanel.lose{background:linear-gradient(180deg,rgba(238,241,244,.92),rgba(255,255,255,.72))}
+.turnpanel .status .cap{font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--muted)}
+.bigwin{font-size:26px;font-weight:700;line-height:1.1;letter-spacing:.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  animation:tpPop .5s cubic-bezier(.2,1.5,.4,1) both}
+.turnpanel.win .bigwin{color:#8a5f0b}
+.turnpanel.lose .bigwin{color:#5a6673}
+.winwhy{font-size:12px;color:var(--muted);margin-top:4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes tpPop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.08)}
+  100%{transform:scale(1);opacity:1}}
+.confetti{position:absolute;inset:0;pointer-events:none}
+.conf{position:absolute;top:56px;left:50%;width:7px;height:11px;border-radius:1px;opacity:0;
+  animation:tpBurst 1.5s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes tpBurst{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.4)}
+  12%{opacity:1}70%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1)}}
+@media(prefers-reduced-motion:reduce){
+  .conf{display:none}
+  .bigwin{animation:none}
+}
+
+.overbox{display:flex;flex-direction:column;justify-content:center}
+
+.turnpanel{box-sizing:border-box;height:136px;display:flex;flex-direction:column;
+  background:var(--glass2);border:1px solid rgba(255,255,255,.75);border-radius:16px;
+  padding:11px 13px;overflow:hidden;
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  box-shadow:0 8px 22px rgba(29,39,51,.09);transition:box-shadow .18s,border-color .18s}
+.turnpanel .status{background:transparent;border:none;box-shadow:none;padding:0;
+  height:24px;flex:none;display:flex;align-items:center;gap:9px;font-size:15px}
+.turnpanel .status>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpbody{margin-top:7px;padding-top:7px;border-top:1px solid rgba(120,135,150,.16);
+  flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.actionrow{height:36px;flex:none;display:flex;gap:8px}
+.btn.act{flex:1;height:36px;padding:0 8px;font-size:14.5px;
+  display:flex;align-items:center;justify-content:center}
+.hint{margin-top:6px;height:32px;flex:none;font-size:12px;color:var(--muted);
+  line-height:16px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical}
 </style>
 </head>
 <body>
@@ -507,6 +602,7 @@ function initState() {
     setupIndex: 0,
     winner: null,
     winLine: null,
+    winType: null,
     last: null
   };
 }
@@ -595,10 +691,12 @@ function finishTurn(s) {
     s.phase = 'over';
     s.winner = mover;
     s.winLine = wMover.line || null;
+    s.winType = wMover.type;
   } else if (wOther) {
     s.phase = 'over';
     s.winner = 1 - mover;
     s.winLine = wOther.line || null;
+    s.winType = wOther.type;
   } else advance(s);
 }
 function checkWin(board, p) {
@@ -937,6 +1035,8 @@ function Board({
   const ry = r * SQ;
   const highlightSet = new Set(targets);
   const winSet = new Set(state.winLine || []);
+  const dimIllegal = state.phase === 'setup' && myTurn && targets.length > 0;
+  const manyTargets = targets.length > 12;
   return /*#__PURE__*/React.createElement("svg", {
     viewBox: `0 0 ${VW} ${VH}`,
     width: Math.min(VW * 1.16, 560),
@@ -1141,9 +1241,18 @@ function Board({
     const isSel = selected === k;
     const isTarget = highlightSet.has(k);
     const occupied = height(state.board, k) > 0;
+    const dimmed = dimIllegal && !occupied && !isTarget;
     return /*#__PURE__*/React.createElement("g", {
       key: 'f' + k
-    }, isTarget && /*#__PURE__*/React.createElement("ellipse", {
+    }, isTarget && (manyTargets ? /*#__PURE__*/React.createElement("ellipse", {
+      cx: x,
+      cy: y,
+      rx: r + 3.4,
+      ry: ry + 3.4 * SQ,
+      fill: "none",
+      stroke: "rgba(63,123,217,0.34)",
+      strokeWidth: "1"
+    }) : /*#__PURE__*/React.createElement("ellipse", {
       cx: x,
       cy: y,
       rx: r + 5,
@@ -1151,7 +1260,7 @@ function Board({
       fill: "rgba(63,123,217,0.16)",
       stroke: ACCENT,
       strokeWidth: "1.6"
-    }), isSel && /*#__PURE__*/React.createElement("ellipse", {
+    })), isSel && /*#__PURE__*/React.createElement("ellipse", {
       cx: x,
       cy: y,
       rx: r + 6,
@@ -1164,7 +1273,8 @@ function Board({
       cy: y,
       rx: isCenter ? 4.4 : 2.9,
       ry: (isCenter ? 4.4 : 2.9) * SQ,
-      fill: isCenter ? '#7d6845' : '#a08a63'
+      fill: isCenter ? '#7d6845' : '#a08a63',
+      opacity: dimmed ? 0.22 : 1
     }));
   }), DRAW_ORDER.map(k => /*#__PURE__*/React.createElement(StoneStack, {
     key: 's' + k,
@@ -1202,18 +1312,29 @@ const STR = {
     menuLocal: 'Two players · same device',
     menuLocalSub: 'Hotseat — take turns on one screen',
     menuAI: 'Play vs Computer',
-    menuAISub: 'You are Player 1',
+    menuAISub: 'Practice solo — learn the rules',
     menuOnline: 'Play online with a friend',
     menuOnlineSub: 'Create a room code or join one',
     rulesTitle: 'Rules',
-    footer: '61 cells · hexagon side 5 · from "The Devil’s Plan"',
     back: '← Menu',
     backShort: '← Back',
+    navBack: 'Back',
     tagLocal: 'Two players · same device',
     tagAI: 'Vs Computer',
     tagOnline: room => `Online · room ${room}`,
     p1: 'Player 1',
     p2: 'Player 2',
+    you: 'You',
+    computer: 'Computer',
+    opponent: 'Opponent',
+    yourTurn: 'Your turn',
+    youWin: 'You win!',
+    winRow: 'Five in a row',
+    winFive3: 'Five stones on layer 3',
+    winTri3: 'Three adjacent on layer 3',
+    computerWins: 'Computer wins',
+    opponentWins: 'Opponent wins',
+    setupYours: n => `Setup — your turn (${n}/6)`,
     setupStatus: (name, n) => `Setup — ${name} places (${n}/6)`,
     turnStatus: name => `${name}'s turn`,
     thinking: ' · thinking…',
@@ -1223,6 +1344,8 @@ const STR = {
     move: 'Move',
     hintSel: 'Tap a highlighted target — or another of your stones.',
     hintPick: 'Tap one of your top stones.',
+    hintPlace: 'Tap any empty cell to place a stone.',
+    hintSetup: 'Tap a highlighted cell to place your setup stone.',
     reserve: 'reserve',
     onLayer3: 'on layer 3',
     layer3: 'layer 3',
@@ -1257,18 +1380,29 @@ const STR = {
     menuLocal: '双人对战 · 同一设备',
     menuLocalSub: '面对面轮流下棋',
     menuAI: '人机对战',
-    menuAISub: '你执玩家1',
+    menuAISub: '单人练习 — 熟悉规则',
     menuOnline: '与朋友在线对战',
     menuOnlineSub: '创建房间码或加入房间',
     rulesTitle: '规则',
-    footer: '61格 · 六边形边长5 · 灵感来自《恶魔的计划》',
     back: '← 菜单',
     backShort: '← 返回',
+    navBack: '返回',
     tagLocal: '双人 · 同一设备',
     tagAI: '人机对战',
     tagOnline: room => `在线 · 房间 ${room}`,
     p1: '玩家1',
     p2: '玩家2',
+    you: '你',
+    computer: '电脑',
+    opponent: '对方',
+    yourTurn: '轮到你',
+    youWin: '你赢了！',
+    winRow: '五子连线',
+    winFive3: '第三层五枚棋子',
+    winTri3: '第三层三枚相邻',
+    computerWins: '电脑获胜',
+    opponentWins: '对方获胜',
+    setupYours: n => `布局阶段 — 轮到你（${n}/6）`,
     setupStatus: (name, n) => `布局阶段 — ${name}放置（${n}/6）`,
     turnStatus: name => `轮到${name}`,
     thinking: ' · 思考中…',
@@ -1278,6 +1412,8 @@ const STR = {
     move: '移动',
     hintSel: '点击高亮目标格——或改选另一枚己方棋子。',
     hintPick: '点击一枚己方顶层棋子。',
+    hintPlace: '点击任意空位放置棋子。',
+    hintSetup: '点击高亮格放置布局棋子。',
     reserve: '备用棋子',
     onLayer3: '第三层',
     layer3: '第三层',
@@ -1315,7 +1451,85 @@ const LangCtx = React.createContext({
 function useT() {
   return React.useContext(LangCtx);
 }
-function Legend() {
+function LangMenu() {
+  const {
+    lang,
+    setLang
+  } = useT();
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const h = e => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', h);
+    document.addEventListener('touchstart', h);
+    return () => {
+      document.removeEventListener('mousedown', h);
+      document.removeEventListener('touchstart', h);
+    };
+  }, [open]);
+  const opts = [['en', 'English'], ['zh', '中文']];
+  return /*#__PURE__*/React.createElement("div", {
+    className: "langmenu",
+    ref: ref
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "langbtn",
+    onClick: () => setOpen(o => !o),
+    "aria-haspopup": "listbox",
+    "aria-expanded": open
+  }, lang === 'en' ? 'EN' : '中文', /*#__PURE__*/React.createElement("span", {
+    className: "caret"
+  }, "▾")), open && /*#__PURE__*/React.createElement("div", {
+    className: "langpop",
+    role: "listbox"
+  }, opts.map(([code, name]) => /*#__PURE__*/React.createElement("button", {
+    key: code,
+    role: "option",
+    "aria-selected": lang === code,
+    className: "langopt" + (lang === code ? ' on' : ''),
+    onClick: () => {
+      setLang(code);
+      setOpen(false);
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "check"
+  }, lang === code ? '✓' : ''), name))));
+}
+function Confetti() {
+  const bits = useMemo(() => {
+    const cols = ['#e2a93b', '#f0cd7a', '#3f7bd9', '#7fb069', '#e88b6a', '#c98a12'];
+    return [...Array(18)].map((_, i) => {
+      const ang = Math.PI * (0.08 + 0.84 * (i / 17));
+      const dist = 60 + Math.random() * 70;
+      return {
+        dx: (-Math.cos(ang) * dist).toFixed(0) + 'px',
+        dy: (-Math.sin(ang) * dist * 0.62 + 30).toFixed(0) + 'px',
+        r: (Math.random() * 540 - 270).toFixed(0) + 'deg',
+        bg: cols[i % cols.length],
+        d: (Math.random() * 0.16).toFixed(2) + 's'
+      };
+    });
+  }, []);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "confetti",
+    "aria-hidden": "true"
+  }, bits.map((b, i) => /*#__PURE__*/React.createElement("span", {
+    key: i,
+    className: "conf",
+    style: {
+      '--dx': b.dx,
+      '--dy': b.dy,
+      '--r': b.r,
+      background: b.bg,
+      animationDelay: b.d
+    }
+  })));
+}
+function Legend({
+  names
+}) {
   const {
     t
   } = useT();
@@ -1329,11 +1543,11 @@ function Legend() {
     className: "pill"
   }, /*#__PURE__*/React.createElement(StoneSwatch, {
     p: 0
-  }), "\xA0", t('p1')), /*#__PURE__*/React.createElement("span", {
+  }), "\xA0", names[0]), /*#__PURE__*/React.createElement("span", {
     className: "pill"
   }, /*#__PURE__*/React.createElement(StoneSwatch, {
     p: 1
-  }), "\xA0", t('p2')), /*#__PURE__*/React.createElement("span", {
+  }), "\xA0", names[1]), /*#__PURE__*/React.createElement("span", {
     className: "pill"
   }, /*#__PURE__*/React.createElement("span", {
     className: "ring"
@@ -1384,7 +1598,9 @@ function Game({
   stateRef.current = state;
   const isOnline = mode === 'online';
   const isAI = mode === 'ai';
+  const isHot = mode === 'local';
   const aiIndex = 1;
+  const myIdx = isOnline ? myIndex : isAI ? 0 : null;
   const localControls = useMemo(() => {
     if (state.phase === 'over') return false;
     if (isOnline) return state.current === myIndex;
@@ -1467,27 +1683,70 @@ function Game({
       if (legalMoveTargets(state, selected).includes(k)) push(applyMove(state, selected, k));else if (topOwner(state.board, k) === state.current) setSelected(k);else setToast('tIllegalMove');
     }
   }
-  const pName = i => t(i === 0 ? 'p1' : 'p2');
+  const pName = i => {
+    if (isHot) return t(i === 0 ? 'p1' : 'p2');
+    if (i === myIdx) return t('you');
+    return isAI ? t('computer') : t('opponent');
+  };
+  const names = [pName(0), pName(1)];
+  const meNow = !isHot && state.current === myIdx;
   let statusText;
-  if (state.phase === 'over') statusText = t('wins')(pName(state.winner));else if (state.phase === 'setup') statusText = t('setupStatus')(pName(state.current), state.setupIndex + 1);else statusText = t('turnStatus')(pName(state.current)) + (isAI && state.current === aiIndex ? t('thinking') : '');
+  if (state.phase === 'over') {
+    statusText = isHot ? t('wins')(pName(state.winner)) : state.winner === myIdx ? t('youWin') : isAI ? t('computerWins') : t('opponentWins');
+  } else if (state.phase === 'setup') {
+    statusText = meNow ? t('setupYours')(state.setupIndex + 1) : t('setupStatus')(pName(state.current), state.setupIndex + 1);
+  } else {
+    statusText = (meNow ? t('yourTurn') : t('turnStatus')(pName(state.current))) + (isAI && state.current === aiIndex ? t('thinking') : '');
+  }
+  const showActions = state.phase === 'play' && localControls;
+  const over = state.phase === 'over';
+  const iWon = over && (isHot ? true : state.winner === myIdx);
+  const winReason = over ? t(state.winType === 'row' ? 'winRow' : state.winType === 'five3' ? 'winFive3' : 'winTri3') : '';
   return /*#__PURE__*/React.createElement("div", {
     style: {
       width: '100%',
       maxWidth: 960
     }
   }, /*#__PURE__*/React.createElement("div", {
-    className: "row",
-    style: {
-      justifyContent: 'space-between',
-      marginBottom: 14
-    }
+    className: "game-grid"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "g-turn"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "turnpanel" + (localControls ? ' active' : '') + (over ? iWon ? ' win' : ' lose' : '')
+  }, over && iWon && /*#__PURE__*/React.createElement(Confetti, null), /*#__PURE__*/React.createElement("div", {
+    className: "status"
+  }, /*#__PURE__*/React.createElement(StoneSwatch, {
+    p: over ? state.winner : state.current,
+    size: 18
+  }), /*#__PURE__*/React.createElement("span", {
+    className: over ? 'cap' : ''
+  }, over ? names[state.winner] : statusText)), /*#__PURE__*/React.createElement("div", {
+    className: "tpbody"
+  }, over ? /*#__PURE__*/React.createElement("div", {
+    className: "overbox"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "bigwin"
+  }, statusText), /*#__PURE__*/React.createElement("div", {
+    className: "winwhy"
+  }, winReason)) : /*#__PURE__*/React.createElement(React.Fragment, null, showActions && /*#__PURE__*/React.createElement("div", {
+    className: "actionrow"
   }, /*#__PURE__*/React.createElement("button", {
-    className: "btn ghost",
-    onClick: onExit
-  }, t('back')), /*#__PURE__*/React.createElement("div", {
-    className: "tag"
-  }, mode === 'local' ? t('tagLocal') : mode === 'ai' ? t('tagAI') : t('tagOnline')(roomCode))), /*#__PURE__*/React.createElement("div", {
-    className: "board-wrap"
+    className: "btn act" + (action === 'place' ? ' sel' : ''),
+    disabled: state.reserves[state.current] <= 0,
+    onClick: () => {
+      setAction('place');
+      setSelected(null);
+    }
+  }, t('place')), /*#__PURE__*/React.createElement("button", {
+    className: "btn act" + (action === 'move' ? ' sel' : ''),
+    onClick: () => {
+      setAction('move');
+      setSelected(null);
+    }
+  }, t('move'))), /*#__PURE__*/React.createElement("div", {
+    className: "hint" + (toast ? ' warn' : '')
+  }, toast ? t(toast) : showActions ? action === 'place' ? t('hintPlace') : selected ? t('hintSel') : t('hintPick') : state.phase === 'setup' && localControls ? t('hintSetup') : ''))))), /*#__PURE__*/React.createElement("div", {
+    className: "g-board"
   }, /*#__PURE__*/React.createElement("div", {
     className: "card boardcard"
   }, /*#__PURE__*/React.createElement(Board, {
@@ -1500,58 +1759,23 @@ function Game({
     style: {
       marginTop: 6
     }
-  }, /*#__PURE__*/React.createElement(Legend, null))), /*#__PURE__*/React.createElement("div", {
-    className: "side"
+  }, /*#__PURE__*/React.createElement(Legend, {
+    names: names
+  })))), /*#__PURE__*/React.createElement("div", {
+    className: "g-info"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "status" + (state.phase === 'over' ? ' won' : '')
-  }, state.phase !== 'over' && /*#__PURE__*/React.createElement(StoneSwatch, {
-    p: state.current,
-    size: 20
-  }), state.phase === 'over' && /*#__PURE__*/React.createElement(StoneSwatch, {
-    p: state.winner,
-    size: 20
-  }), /*#__PURE__*/React.createElement("span", null, statusText)), /*#__PURE__*/React.createElement("div", {
-    className: "toast"
-  }, toast ? t(toast) : ''), state.phase !== 'over' && state.phase !== 'setup' && localControls && /*#__PURE__*/React.createElement("div", {
-    className: "card"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "tag",
-    style: {
-      marginBottom: 10
-    }
-  }, t('yourAction')), /*#__PURE__*/React.createElement("div", {
-    className: "row"
-  }, /*#__PURE__*/React.createElement("button", {
-    className: "btn" + (action === 'place' ? ' sel' : ''),
-    disabled: state.reserves[state.current] <= 0,
-    onClick: () => {
-      setAction('place');
-      setSelected(null);
-    }
-  }, t('place')), /*#__PURE__*/React.createElement("button", {
-    className: "btn" + (action === 'move' ? ' sel' : ''),
-    onClick: () => {
-      setAction('move');
-      setSelected(null);
-    }
-  }, t('move'))), action === 'move' && /*#__PURE__*/React.createElement("div", {
-    className: "rules",
-    style: {
-      marginTop: 8
-    }
-  }, selected ? t('hintSel') : t('hintPick'))), /*#__PURE__*/React.createElement("div", {
     className: "card"
   }, /*#__PURE__*/React.createElement("div", {
     className: "kv"
   }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement(StoneSwatch, {
     p: 0,
     size: 14
-  }), " ", t('reserve')), /*#__PURE__*/React.createElement("b", null, state.reserves[0])), /*#__PURE__*/React.createElement("div", {
+  }), " ", names[0], " · ", t('reserve')), /*#__PURE__*/React.createElement("b", null, state.reserves[0])), /*#__PURE__*/React.createElement("div", {
     className: "kv"
   }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement(StoneSwatch, {
     p: 1,
     size: 14
-  }), " ", t('reserve')), /*#__PURE__*/React.createElement("b", null, state.reserves[1])), /*#__PURE__*/React.createElement("div", {
+  }), " ", names[1], " · ", t('reserve')), /*#__PURE__*/React.createElement("b", null, state.reserves[1])), /*#__PURE__*/React.createElement("div", {
     className: "kv"
   }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement(StoneSwatch, {
     p: 0,
@@ -1643,13 +1867,7 @@ function Online({
   }
   return /*#__PURE__*/React.createElement("div", {
     className: "menu"
-  }, /*#__PURE__*/React.createElement("button", {
-    className: "btn ghost",
-    onClick: onBack,
-    style: {
-      alignSelf: 'flex-start'
-    }
-  }, t('backShort')), !mode && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
+  }, !mode && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
     className: "btn big",
     onClick: host
   }, t('createRoom'), /*#__PURE__*/React.createElement("small", null, t('createRoomSub'))), /*#__PURE__*/React.createElement("div", {
@@ -1751,21 +1969,31 @@ function App() {
     });
     setScreen('menu');
   }
+  const goBack = () => {
+    if (screen === 'game') exit();else setScreen('menu');
+  };
+  const modeLabel = mode === 'local' ? t('tagLocal') : mode === 'ai' ? t('tagAI') : t('tagOnline')(roomCode);
+  const subline = screen === 'menu' ? t('sub') : screen === 'online' ? t('menuOnline') : modeLabel;
   return /*#__PURE__*/React.createElement(LangCtx.Provider, {
     value: ctx
   }, /*#__PURE__*/React.createElement("div", {
-    className: "langbar"
-  }, /*#__PURE__*/React.createElement("button", {
-    className: "langbtn" + (lang === 'en' ? ' on' : ''),
-    onClick: () => setLang('en')
-  }, "EN"), /*#__PURE__*/React.createElement("button", {
-    className: "langbtn" + (lang === 'zh' ? ' on' : ''),
-    onClick: () => setLang('zh')
-  }, "中文")), /*#__PURE__*/React.createElement("h1", null, t('title')), /*#__PURE__*/React.createElement("div", {
+    className: "header " + (screen === 'game' ? 'wide' : 'narrow')
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "topbar"
+  }, screen !== 'menu' && /*#__PURE__*/React.createElement("button", {
+    className: "backbtn",
+    onClick: goBack,
+    "aria-label": t('navBack')
+  }, "←"), /*#__PURE__*/React.createElement("h1", null, t('title')), /*#__PURE__*/React.createElement("div", {
+    className: "spacer"
+  }), /*#__PURE__*/React.createElement(LangMenu, null)), /*#__PURE__*/React.createElement("div", {
     className: "sub"
-  }, t('sub')), screen === 'menu' && /*#__PURE__*/React.createElement("div", {
+  }, subline)), screen === 'menu' && /*#__PURE__*/React.createElement("div", {
     className: "menu"
   }, /*#__PURE__*/React.createElement("button", {
+    className: "btn big",
+    onClick: () => setScreen('online')
+  }, t('menuOnline'), /*#__PURE__*/React.createElement("small", null, t('menuOnlineSub'))), /*#__PURE__*/React.createElement("button", {
     className: "btn big",
     onClick: () => {
       setMode('local');
@@ -1777,10 +2005,7 @@ function App() {
       setMode('ai');
       setScreen('game');
     }
-  }, t('menuAI'), /*#__PURE__*/React.createElement("small", null, t('menuAISub'))), /*#__PURE__*/React.createElement("button", {
-    className: "btn big",
-    onClick: () => setScreen('online')
-  }, t('menuOnline'), /*#__PURE__*/React.createElement("small", null, t('menuOnlineSub'))), /*#__PURE__*/React.createElement(Rules, null)), screen === 'online' && /*#__PURE__*/React.createElement(Online, {
+  }, t('menuAI'), /*#__PURE__*/React.createElement("small", null, t('menuAISub'))), /*#__PURE__*/React.createElement(Rules, null)), screen === 'online' && /*#__PURE__*/React.createElement(Online, {
     onReady: startOnline,
     onBack: () => setScreen('menu')
   }), screen === 'game' && /*#__PURE__*/React.createElement(Game, {
@@ -1789,13 +2014,7 @@ function App() {
     myIndex: myIndex,
     roomCode: roomCode,
     onExit: exit
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "tag",
-    style: {
-      marginTop: 26,
-      opacity: .65
-    }
-  }, t('footer')));
+  }));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.createElement(App, null));</script>
 </body>
